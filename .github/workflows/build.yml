@@ -1,0 +1,62 @@
+name: Build Al-Kurdi Pharmacy Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Verify Electron security and preload configuration
+        run: npm run check:electron
+
+      - name: Verify IPC channel allow-list
+        run: npm run check:ipc
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Build installer and portable executable
+        run: npm run dist:win
+
+      - name: Verify expected Windows artifacts
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem release -Filter *.exe -File)
+          if ($files.Count -lt 2) { throw "Expected both NSIS Setup and Portable EXE; found $($files.Count)." }
+          $files | ForEach-Object {
+            if ($_.Length -lt 10MB) { throw "Suspiciously small executable: $($_.Name) ($($_.Length) bytes)" }
+            Write-Host "$($_.Name)  $($_.Length) bytes"
+          }
+          Get-ChildItem release -Filter *.exe -File | Get-FileHash -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  $($_.Path | Split-Path -Leaf)"
+          } | Set-Content release/SHA256SUMS.txt
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlKurdiPharmacy-Windows-x64-v1.3.3
+          path: |
+            release/*Setup*.exe
+            release/*Portable*.exe
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0

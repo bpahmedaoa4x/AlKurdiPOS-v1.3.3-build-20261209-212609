@@ -1,0 +1,30 @@
+appId: com.alkurdipharmacy.pos
+productName: AlKurdiPharmacy
+artifactName: "AlKurdiPharmacy-Setup-${version}-x64.exe"
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+asarUnpack:
+  - "node_modules/better-sqlite3/**"
+  - "**/*.node"
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "صيدلية الكردي"
+  # Keep the standard NSIS CRC/integrity validation enabled.
+  # Never disable integrity checks to mask a damaged installer.
+portable:
+  artifactName: "AlKurdiPharmacy-Portable-${version}-x64.exe"

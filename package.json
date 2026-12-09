@@ -1,0 +1,48 @@
+{
+  "name": "alkurdi-pharmacy-pos",
+  "version": "1.3.3",
+  "private": true,
+  "description": "صيدلية الكردي - نظام المبيعات والإدارة المتكامل لسطح المكتب",
+  "main": "dist-electron/electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && npm run build:electron && electron .\"",
+    "build:renderer": "vite build",
+    "build:electron": "tsc -p tsconfig.node.json && esbuild electron/preload.ts --bundle --platform=browser --format=cjs --external:electron --outfile=dist-electron/electron/preload.js && node scripts/check-electron-output.cjs",
+    "build:icon": "node scripts/generate-icon.cjs",
+    "build": "npm run build:icon && npm run build:renderer && npm run build:electron",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
+    "test": "vitest run",
+    "check:electron": "node scripts/check-electron-security.cjs",
+    "check:ipc": "node scripts/check-ipc-channels.cjs",
+    "check:static": "npm run check:electron && npm run check:ipc"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.10.8",
+    "better-sqlite3": "^11.3.0",
+    "lucide-react": "^0.446.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.7.4",
+    "@types/react": "^18.3.10",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.2",
+    "concurrently": "^9.0.1",
+    "electron": "32.3.3",
+    "electron-builder": "^25.1.7",
+    "esbuild": "0.21.5",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8",
+    "vitest": "^2.1.2",
+    "wait-on": "^8.0.1"
+  },
+  "author": "Al-Kurdi Pharmacy",
+  "allowScripts": {
+    "electron@32.3.3": true,
+    "esbuild@0.21.5": true,
+    "better-sqlite3@11.10.0": true
+  }
+}
